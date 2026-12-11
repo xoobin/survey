@@ -49,6 +49,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </head>
 <body>
 <div class="wrap" id="app"><div id="bar"></div><div id="main"></div></div>
+<script>
+(function(){
+  function show(t){var el=document.getElementById('main');if(el&&!el.innerHTML.trim())el.innerHTML='<div class="center"><h2>화면을 불러오지 못했습니다</h2><p class="mute">'+String(t).replace(/</g,'&lt;')+'</p></div>';}
+  addEventListener('error',function(e){show(e.message||'스크립트 오류')});
+  addEventListener('unhandledrejection',function(e){show((e.reason&&e.reason.message)||e.reason)});
+  setTimeout(function(){show('firebase-config.js가 index.html과 같은 폴더에 있는지, 설정 값(apiKey 등)이 올바른지 확인하세요. 자세한 오류는 F12 > Console에서 볼 수 있습니다.')},4000);
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
