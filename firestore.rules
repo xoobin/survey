@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'djawl43@gmail.com'   // ← 본인 이메일로 교체
+        && request.auth.token.email_verified == true;
+    }
+
+    match /surveys/{sid} {
+      allow get: if true;                    // 링크를 아는 사람은 설문 열람 가능
+      allow list, create, update, delete: if isOwner();
+
+      match /responses/{rid} {
+        allow create: if exists(/databases/$(database)/documents/surveys/$(sid))
+          && request.resource.data.keys().hasOnly(['answers', 'createdAt'])
+          && request.resource.data.answers is map
+          && request.resource.data.createdAt == request.time;
+        allow read, delete: if isOwner();    // 결과는 본인만 열람
+      }
+    }
+  }
+}
